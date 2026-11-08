@@ -1,5 +1,5 @@
 import { SpodnaLista } from "./lista.js";
-import { PALETA_VZDIALENOST, VrstvaObci, VrstvaOkolia, VrstvaOkresov, pridajTlacidloSlovensko, vykresliLegendu, vytvorMapu, zobrazSlovensko } from "./map.js";
+import { PALETA_VZDIALENOST, VrstvaObci, VrstvaOkolia, VrstvaOkresov, pridajNapovedu, pridajTlacidloSlovensko, vykresliLegendu, vytvorMapu, zobrazSlovensko } from "./map.js";
 import { vykresliChybu, vykresliObec, vykresliOkres } from "./panel.js";
 import { nastavHladanie } from "./search.js";
 import { bezDiakritiky, el, formatCislo, formatKm, formatNa10k, haversineKm, nacitajJson } from "./util.js";
@@ -8,7 +8,8 @@ const panel = document.getElementById("panel");
 const legenda = document.getElementById("legenda");
 const vstup = document.getElementById("hladat");
 const uvodPanela = Array.from(panel.childNodes, (uzol) => uzol.cloneNode(true));
-const stav = { typ: null, vrstva: "okresy", priblizene: false };
+const ZOOM_OBCE = 9;
+const stav ={ typ: null, vrstva: "okresy", priblizene: false };
 let meta = null;
 let okresy = null;
 let mapa = null;
@@ -16,6 +17,7 @@ let lista = null;
 let vrstvaOkresov = null;
 let vrstvaObci = null;
 let vrstvaOkolia = null;
+let napoveda = null;
 let indexPromise = null;
 let poslednyBeh = 0;
 
@@ -110,6 +112,22 @@ async function obnovVrstvy(aktualny) {
   );
 }
 
+async function obnovPriblizenie() {
+  const bezObce = !citajHash().obec;
+  const blizko = mapa.getZoom() >= ZOOM_OBCE;
+  const ukazBody = () => !citajHash().obec && stav.vrstva !== "obce" && mapa.getZoom() >= ZOOM_OBCE;
+  napoveda.hidden = !bezObce || stav.vrstva === "obce";
+  napoveda.textContent = blizko ? "Kliknite na bod svojej obce" : "Priblížte mapu a ukážeme obce";
+  vrstvaOkresov.nastavBlizko(blizko && bezObce);
+  if (stav.vrstva === "obce") return;
+  if (!ukazBody()) {
+    vrstvaObci.skry();
+    return;
+  }
+  const obce = await indexObci();
+  if (ukazBody()) vrstvaObci.zobraz(obce, stav.typ, null);
+}
+
 function popisVyberu(zoznam, indexy) {
   const prvy = zoznam[indexy[0]];
   const casti = [formatKm(prvy.km)];
@@ -166,6 +184,7 @@ async function aplikujStav() {
   if (hash.obec) zobrazNacitavanie();
   await obnovVrstvy(aktualny);
   if (!aktualny()) return;
+  obnovPriblizenie().catch(zobrazChybu);
   if (hash.obec) {
     const obec = (await indexObci()).find((o) => o.kod === hash.obec);
     if (!aktualny()) return;
@@ -219,6 +238,8 @@ async function start() {
   });
   vrstvaObci = new VrstvaObci(mapa, (obec) => zapisHash({ obec: obec.kod, okres: null }));
   vrstvaOkolia = new VrstvaOkolia(mapa);
+  napoveda = pridajNapovedu(mapa);
+  mapa.on("zoomend", () => obnovPriblizenie().catch(zobrazChybu));
   document.querySelectorAll('input[name="typ"]').forEach((radio) => {
     radio.addEventListener("change", () => zapisHash({ typ: radio.value }));
   });

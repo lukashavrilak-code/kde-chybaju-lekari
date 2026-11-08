@@ -196,6 +196,22 @@ def test_failed_municipality_list_shows_message(browser, base_url):
     page.context.close()
 
 
+def test_zoom_shows_clickable_municipalities(browser, base_url):
+    obec = municipality("Lúčka")
+    page = open_page(browser, base_url)
+    wait_for_map(page)
+    assert "Priblížte" in page.inner_text(".mapa-napoveda")
+    assert circles(page) == 0
+    page.evaluate(f"window.__mapa.setView([{obec['lat']}, {obec['lon']}], 10, {{ animate: false }})")
+    page.wait_for_function("() => document.querySelector('.mapa-napoveda').textContent.includes('Kliknite')")
+    page.wait_for_function("() => Object.values(window.__mapa._layers).some((l) => l instanceof L.CircleMarker)")
+    page.mouse.click(*screen_point(page, obec["lat"], obec["lon"]))
+    page.wait_for_function(f"() => location.hash.includes('obec={obec['kod']}')")
+    page.wait_for_selector("#panel dl.suhrn")
+    assert page.is_hidden(".mapa-napoveda")
+    page.context.close()
+
+
 def test_reset_returns_to_whole_country(browser, base_url):
     obec = municipality("Lúčka")
     page = open_page(browser, base_url)

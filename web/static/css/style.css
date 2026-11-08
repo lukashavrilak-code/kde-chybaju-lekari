@@ -87,16 +87,21 @@ h3 { font-size: 1.05rem; }
 .prepinac legend { padding: 0 4px; font-size: 0.85rem; color: var(--text-2); }
 .prepinac label { cursor: pointer; }
 
-.hladanie { position: relative; flex: 1 1 260px; max-width: 420px; }
-.hladanie label { display: block; font-size: 0.85rem; color: var(--text-2); }
+.hladanie { position: relative; order: -1; flex: 1 1 340px; max-width: 520px; }
+.hladanie label { display: block; margin-bottom: 4px; font-weight: 600; }
 .hladanie input {
   width: 100%;
-  padding: 8px 10px;
+  min-height: 48px;
+  padding: 10px 14px 10px 46px;
   font: inherit;
-  border: 1px solid #c3c2b7;
-  border-radius: 6px;
-  background: #fff;
+  font-size: 1.05rem;
+  border: 2px solid var(--odkaz);
+  border-radius: 8px;
+  background: #fff url("../img/lupa.svg") no-repeat 14px center / 22px 22px;
+  box-shadow: 0 2px 6px rgba(28, 92, 171, 0.18);
 }
+.hladanie input::placeholder { color: #6b6a66; }
+.hladanie input:focus { box-shadow: 0 0 0 4px rgba(42, 120, 214, 0.25); }
 
 .navrhy {
   position: absolute;
@@ -193,6 +198,15 @@ h3 { font-size: 1.05rem; }
 .leaflet-tooltip { max-width: 260px; white-space: normal; }
 .leaflet-tooltip .tooltip-nazov { font-weight: 600; }
 .mapa-slovensko { padding: 4px 8px; font-size: 0.85rem; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.mapa-napoveda {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.mapa-napoveda[hidden] { display: none; }
 
 .kratky { display: none; }
 .spodna-lista { display: none; }
@@ -204,7 +218,7 @@ h3 { font-size: 1.05rem; }
   .upozornenie { padding: 6px 16px; font-size: 0.85rem; }
   .obsah { padding: 12px 16px; }
   .ovladanie { gap: 8px; }
-  .hladanie { order: -1; flex: 1 1 100%; max-width: none; }
+  .hladanie { flex: 1 1 100%; max-width: none; }
   .prepinac { flex: 1 1 100%; gap: 6px; padding: 0; border: none; }
   .prepinac legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .prepinac label {

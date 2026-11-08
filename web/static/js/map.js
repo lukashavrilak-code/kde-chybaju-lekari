@@ -44,12 +44,23 @@ export function pridajTlacidloSlovensko(mapa, priKliknuti) {
   new Tlacidlo().addTo(mapa);
 }
 
+export function pridajNapovedu(mapa) {
+  const napoveda = el("div", { trieda: "mapa-napoveda", atributy: { "aria-live": "polite" } });
+  const Napoveda = L.Control.extend({
+    options: { position: "bottomleft" },
+    onAdd: () => napoveda,
+  });
+  new Napoveda().addTo(mapa);
+  return napoveda;
+}
+
 export class VrstvaOkresov {
   constructor(mapa, geojson, nastavenia) {
     this.nastavenia = nastavenia;
     this.vybrany = null;
     this.priehladne = false;
     this.lenObrys = false;
+    this.blizko = false;
     this.vrstva = L.geoJSON(geojson, {
       style: (feature) => this.styl(feature),
       onEachFeature: (feature, layer) => {
@@ -65,7 +76,7 @@ export class VrstvaOkresov {
 
   styl(feature) {
     const vybrany = this.vybrany === feature.properties.kod;
-    let vypln = this.priehladne ? 0.3 : 0.85;
+    let vypln = this.priehladne || this.blizko ? 0.3 : 0.85;
     if (this.lenObrys) vypln = 0;
     let obrys = this.lenObrys ? "#52514e" : "#ffffff";
     if (vybrany) obrys = "#0b0b0b";
@@ -95,6 +106,12 @@ export class VrstvaOkresov {
       if (layer.feature.properties.kod === vybrany && !lenObrys) layer.bringToFront();
     });
   }
+
+  nastavBlizko(blizko) {
+    if (blizko === this.blizko) return;
+    this.blizko = blizko;
+    this.vrstva.setStyle((feature) => this.styl(feature));
+  }
 }
 
 export class VrstvaObci {
@@ -118,7 +135,9 @@ export class VrstvaObci {
       }
     }
     for (const [obec, bod] of this.body) {
-      bod.setStyle({ fillColor: farbaHodnoty(obec[this.kluc], hranice, PALETA_VZDIALENOST) });
+      bod.setStyle(hranice
+        ? { radius: 4, weight: 0.5, color: "#ffffff", fillColor: farbaHodnoty(obec[this.kluc], hranice, PALETA_VZDIALENOST) }
+        : { radius: 5, weight: 1.5, color: "#0b0b0b", fillColor: "#ffffff" });
     }
     this.skupina.addTo(this.mapa);
   }
